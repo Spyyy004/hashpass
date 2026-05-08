@@ -1,0 +1,48 @@
+// Regression 3: Wrap publish button in 3 extra divs with random class names
+// Expected behavior: AUTO-HEAL (silently, via cached action)
+// The accessibility tree is unchanged — Passmark's cached locator still works.
+(function() {
+  function wrapPublishButton() {
+    var buttons = Array.from(document.querySelectorAll('button, [role="button"]'));
+    var publishBtn = buttons.find(function(b) {
+      var text = b.textContent ? b.textContent.trim() : '';
+      return text === 'Publish' || text === 'Publish post' || text === 'Post Now';
+    });
+
+    if (!publishBtn || publishBtn.dataset.wrapped === '1') return;
+    publishBtn.dataset.wrapped = '1';
+
+    function rand() {
+      return 'x' + Math.random().toString(36).slice(2, 8);
+    }
+
+    var wrapper1 = document.createElement('div');
+    var wrapper2 = document.createElement('div');
+    var wrapper3 = document.createElement('div');
+    wrapper1.className = rand();
+    wrapper2.className = rand();
+    wrapper3.className = rand();
+
+    var parent = publishBtn.parentNode;
+    var next = publishBtn.nextSibling;
+
+    wrapper3.appendChild(publishBtn);
+    wrapper2.appendChild(wrapper3);
+    wrapper1.appendChild(wrapper2);
+
+    if (next) {
+      parent.insertBefore(wrapper1, next);
+    } else {
+      parent.appendChild(wrapper1);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wrapPublishButton);
+  } else {
+    wrapPublishButton();
+  }
+
+  var observer = new MutationObserver(wrapPublishButton);
+  observer.observe(document.body, { childList: true, subtree: true });
+})();

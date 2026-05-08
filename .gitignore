@@ -1,0 +1,35 @@
+# Secrets
+.env
+.auth/*.json
+
+# Auth browser profile (large, machine-specific)
+.auth/chrome-profile/
+
+# Claude Code settings (local only)
+.claude/
+
+# Dependencies
+node_modules/
+
+# Generated results (keep structure, not contents)
+results/runs/
+results/regression-matrix.json
+results/playwright-report.json
+results/html-report/
+
+# Playwright
+test-results/
+playwright-report/
+
+# TypeScript build output
+dist/
+
+# Shared runtime state (written during test runs)
+shared/state.json
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/

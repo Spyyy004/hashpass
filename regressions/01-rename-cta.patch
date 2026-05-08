@@ -1,0 +1,27 @@
+// Regression 1: Rename CTA buttons
+// Expected behavior: AUTO-HEAL
+// Passmark re-discovers the publish button by intent ("publish this post"),
+// updates its cache entry, and the test passes.
+(function() {
+  function renameButtons() {
+    document.querySelectorAll('button, [role="button"], input[type="submit"]').forEach(function(el) {
+      var text = el.textContent ? el.textContent.trim() : el.value;
+      if (text === 'Publish' || text === 'Submit' || text === 'Publish post') {
+        if (el.tagName === 'INPUT') {
+          el.value = 'Post Now';
+        } else {
+          el.textContent = 'Post Now';
+        }
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renameButtons);
+  } else {
+    renameButtons();
+  }
+
+  var observer = new MutationObserver(renameButtons);
+  observer.observe(document.body, { childList: true, subtree: true });
+})();

@@ -1,0 +1,37 @@
+// Regression 7: Add a 5-second delay before the publish button responds
+// Expected behavior: PASS (but harness records timing delta)
+// Playwright's 120s timeout absorbs the delay; the test still passes.
+(function() {
+  var DELAY_MS = 5000;
+
+  function patchPublishButton(btn) {
+    if (btn.dataset.delayPatched === '1') return;
+    var text = btn.textContent ? btn.textContent.trim() : '';
+    if (text !== 'Publish' && text !== 'Publish post' && text !== 'Post Now') return;
+
+    btn.dataset.delayPatched = '1';
+
+    btn.addEventListener('click', function(e) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      var self = this;
+      setTimeout(function() {
+        self.dataset.delayPatched = 'done';
+        self.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      }, DELAY_MS);
+    }, true);
+  }
+
+  function scanAndPatch() {
+    document.querySelectorAll('button, [role="button"]').forEach(patchPublishButton);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scanAndPatch);
+  } else {
+    scanAndPatch();
+  }
+
+  var observer = new MutationObserver(scanAndPatch);
+  observer.observe(document.body, { childList: true, subtree: true });
+})();

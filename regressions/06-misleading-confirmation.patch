@@ -1,0 +1,42 @@
+// Regression 6: Change "Published!" confirmation toast to "Saved as draft."
+// Expected behavior: FAIL
+// The assertion "a Published confirmation is visible" catches the mismatch.
+(function() {
+  function mutateToast(el) {
+    var text = el.textContent || '';
+    if (text.includes('Published') && !el.dataset.mutated) {
+      el.dataset.mutated = '1';
+      el.textContent = el.textContent
+        .replace(/Published!/g, 'Saved as draft.')
+        .replace(/Published/g, 'Saved as draft');
+    }
+  }
+
+  var TOAST_SELECTORS = [
+    '[role="status"]',
+    '[role="alert"]',
+    '[class*="toast"]',
+    '[class*="notification"]',
+    '[class*="success"]',
+    '[class*="flash"]',
+    '.gh-notification',
+    '.notification-success',
+  ];
+
+  var observer = new MutationObserver(function() {
+    TOAST_SELECTORS.forEach(function(sel) {
+      document.querySelectorAll(sel).forEach(mutateToast);
+    });
+  });
+
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+
+  // Also run immediately in case the element already exists
+  TOAST_SELECTORS.forEach(function(sel) {
+    document.querySelectorAll(sel).forEach(mutateToast);
+  });
+})();

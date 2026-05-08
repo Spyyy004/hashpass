@@ -1,0 +1,38 @@
+// Regression 2: Reorder title and tags fields in the editor DOM
+// Expected behavior: AUTO-HEAL
+// Passmark uses label/ARIA semantics to find inputs, not DOM order.
+(function() {
+  function swapFields() {
+    var titleField = document.querySelector(
+      'input[placeholder*="title" i], textarea[placeholder*="title" i], [aria-label*="title" i]'
+    );
+    var tagsField = document.querySelector(
+      'input[placeholder*="tag" i], input[placeholder*="label" i], [aria-label*="tag" i]'
+    );
+
+    if (!titleField || !tagsField) return;
+    if (titleField === tagsField) return;
+
+    var titleParent = titleField.parentNode;
+    var tagsParent = tagsField.parentNode;
+    if (!titleParent || !tagsParent) return;
+
+    // Already swapped guard
+    if (titleField.dataset.swapped === '1') return;
+    titleField.dataset.swapped = '1';
+
+    var titleNext = titleField.nextSibling;
+    tagsParent.insertBefore(titleField, tagsField);
+    if (titleNext) {
+      titleParent.insertBefore(tagsField, titleNext);
+    } else {
+      titleParent.appendChild(tagsField);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', swapFields);
+  } else {
+    swapFields();
+  }
+})();

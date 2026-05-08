@@ -1,0 +1,31 @@
+{
+  "name": "breaking-apps-hashnode",
+  "version": "1.0.0",
+  "description": "Breaking Hashnode with Passmark — hackathon entry testing Hashnode and a self-hosted Ghost instance",
+  "private": true,
+  "scripts": {
+    "setup": "bash scripts/setup-forem.sh && docker compose -f docker/docker-compose.yml up -d",
+    "test": "playwright test --project=hashnode",
+    "test:forem": "playwright test --project=forem",
+    "test:all": "playwright test",
+    "regressions": "tsx scripts/run-regression-matrix.ts",
+    "results": "tsx scripts/generate-results-md.ts",
+    "report": "playwright show-report results/html-report",
+    "clean": "rm -rf results/runs results/regression-matrix.json results/playwright-report.json",
+    "auth:hashnode": "tsx scripts/capture-auth.ts"
+  },
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "cli-table3": "^0.6.5",
+    "dotenv": "^16.4.5",
+    "ioredis": "^5.3.2",
+    "ora": "^5.4.1",
+    "passmark": "^1.0.11"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

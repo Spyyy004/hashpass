@@ -1,0 +1,37 @@
+// Regression 5: Replace cover/feature image src with a 404 URL
+// Expected behavior: FAIL
+// The vision assertion "cover image is fully loaded and not a broken placeholder" catches this.
+(function() {
+  var BROKEN_URL = 'https://example.com/this-image-does-not-exist-404-passmark-test.jpg';
+
+  var IMAGE_SELECTORS = [
+    'img.kg-image',
+    '.post-full-image img',
+    '[class*="feature-image"] img',
+    '[class*="cover-image"] img',
+    'img[class*="cover"]',
+    'img[class*="hero"]',
+    'article img:first-of-type',
+  ];
+
+  function breakImages() {
+    IMAGE_SELECTORS.forEach(function(sel) {
+      document.querySelectorAll(sel).forEach(function(img) {
+        if (img.dataset.broken === '1') return;
+        img.dataset.broken = '1';
+        img.src = BROKEN_URL;
+        img.srcset = '';
+        img.removeAttribute('loading');
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', breakImages);
+  } else {
+    breakImages();
+  }
+
+  var observer = new MutationObserver(breakImages);
+  observer.observe(document.body, { childList: true, subtree: true });
+})();
